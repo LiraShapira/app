@@ -2,7 +2,7 @@
   "expo": {
     "name": "liraShapiraApp",
     "slug": "liraShapiraApp",
-    "version": "1.2.3",
+    "version": "1.2.4",
     "orientation": "portrait",
     "icon": "./assets/icons/lira-shapira.png",
     "scheme": "myapp",
@@ -29,7 +29,7 @@
       },
       "permissions": [],
       "package": "com.gilreich1.liraShapiraApp",
-      "versionCode": 4
+      "versionCode": 5
     },
     "web": {
       "bundler": "metro",
