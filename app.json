@@ -2,7 +2,7 @@
   "expo": {
     "name": "liraShapiraApp",
     "slug": "liraShapiraApp",
-    "version": "1.0.0",
+    "version": "1.2.3",
     "orientation": "portrait",
     "icon": "./assets/icons/lira-shapira.png",
     "scheme": "myapp",
@@ -19,6 +19,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.gilreich1.liraShapiraApp",
+      "buildNumber": "4",
       "infoPlist": {
         "ExpoLocalization_supportsRTL": true,
         "NSContactsUsageDescription": "This app needs access to your contacts to help you find and send money to people in your contact list.",
