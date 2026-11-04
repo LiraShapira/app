@@ -1,9 +1,9 @@
+import { useEffect, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   useColorScheme,
-  Dimensions,
 } from 'react-native';
 import DashboardButton from './DashboardButton';
 import Colors from '../../constants/Colors';
@@ -13,6 +13,8 @@ import { useAppSelector } from '../../hooks';
 import { IconLibrary } from '../../types/Icons';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Category, Transaction } from '../../types/Transaction';
+import { fetchDueDateMessages } from '../../API/dueDateMessageAPI';
+import { resolveDueDateMessage } from '../../utils/dueDateMessage';
 
 export const ButtonGroup = () => {
   const colorScheme = useColorScheme();
@@ -100,6 +102,44 @@ export default function Dashboard({ includeButtons = true }: DashboardProps) {
     : (user.communityCoin ?? i18n.t('home_lira_shapira_currency_shorthand'));
   const labelBeforeStyle = isRTL ? styles.LS : styles.subtitle;
   const labelAfterStyle = isRTL ? styles.subtitle : styles.LS;
+
+  /** undefined = still loading; null = no DB message (show garbage line) */
+  const [dueDateLine, setDueDateLine] = useState<string | null | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setDueDateLine(undefined);
+
+    const loadDueDateMessage = async () => {
+      try {
+        const response = await fetchDueDateMessages();
+        if (cancelled) {
+          return;
+        }
+        if ('data' in response && response.data) {
+          setDueDateLine(
+            resolveDueDateMessage(response.data, user.communityId, locale)
+          );
+        } else {
+          setDueDateLine(null);
+        }
+      } catch (error) {
+        console.error('Error fetching due date message:', error);
+        if (!cancelled) {
+          setDueDateLine(null);
+        }
+      }
+    };
+
+    loadDueDateMessage();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user.communityId, locale]);
+
   return (
     <View>
       <View style={styles.headerContainer}>
@@ -146,10 +186,16 @@ export default function Dashboard({ includeButtons = true }: DashboardProps) {
           marginLeft: isRTL ? 20 : 2,
         }}
       >
-        {i18n.t('dashboard_You_have_prevented_kilos_of_garbage', {
-          kilos: calculateGarbagePrevented(user.transactions ?? []),
-        })} &nbsp;
-        <FontAwesome name='truck' size={30} color='#e1a6a6'  />
+        {dueDateLine === undefined
+          ? null
+          : dueDateLine ?? (
+              <>
+                {i18n.t('dashboard_You_have_prevented_kilos_of_garbage', {
+                  kilos: calculateGarbagePrevented(user.transactions ?? []),
+                })}{' '}
+                <FontAwesome name='truck' size={30} color='#e1a6a6' />
+              </>
+            )}
       </Text>
       {includeButtons && <ButtonGroup />}
     </View>
